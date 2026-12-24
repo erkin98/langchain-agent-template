@@ -1,0 +1,35 @@
+"""A small fake model: MODEL=fake runs without a key. "save X and Y" asks to save two notes."""
+
+from typing import Any
+from uuid import uuid4
+
+from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_core.messages import AIMessage
+from langchain_core.outputs import ChatGeneration, ChatResult
+
+
+class FakeModel(BaseChatModel):
+    @property
+    def _llm_type(self) -> str:
+        return "fake"
+
+    def bind_tools(self, tools: Any, **kwargs: Any) -> Any:
+        return self
+
+    def _generate(
+        self, messages: Any, stop: Any = None, run_manager: Any = None, **kwargs: Any
+    ) -> ChatResult:
+        last = messages[-1]
+        if last.type == "tool":
+            reply = AIMessage(f"Tool said: {last.text}")
+        elif last.text.startswith("save "):
+            parts = last.text[5:].split(" and ")
+            calls = [{"name": "save_note", "args": {"text": p}, "id": f"call_{uuid4().hex}"} for p in parts]
+            reply = AIMessage("", tool_calls=calls)
+        elif last.text == "list":
+            reply = AIMessage(
+                "", tool_calls=[{"name": "list_notes", "args": {}, "id": f"call_{uuid4().hex}"}]
+            )
+        else:
+            reply = AIMessage(f"You said: {[m.text for m in messages if m.type == 'human']}")
+        return ChatResult(generations=[ChatGeneration(message=reply)])

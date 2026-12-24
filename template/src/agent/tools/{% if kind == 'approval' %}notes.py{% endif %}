@@ -1,0 +1,18 @@
+"""The model only sees these descriptions. approve_and_save does the work."""
+
+from langchain.tools import tool
+
+
+@tool
+def save_note(text: str) -> str:
+    """Save a note. A person must approve it first."""
+    raise RuntimeError("only approve_and_save may write")
+
+
+@tool
+def list_notes() -> str:
+    """List saved notes."""
+    raise RuntimeError("handled by approve_and_save")
+
+
+TOOLS = [save_note, list_notes]

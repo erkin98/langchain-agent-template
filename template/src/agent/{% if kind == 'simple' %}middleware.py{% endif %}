@@ -1,0 +1,59 @@
+"""What the agent does around every call of the model or of a tool."""
+
+import logging
+from collections.abc import Awaitable, Callable
+from itertools import takewhile
+from typing import Any
+
+from langchain.agents.middleware import AgentMiddleware, ModelRequest, ModelResponse
+from langchain.chat_models import init_chat_model
+from langchain.tools.tool_node import ToolCallRequest
+from langchain_core.messages import ToolMessage
+
+from agent.configuration import model_name
+from agent.fake import FakeModel
+
+logger = logging.getLogger(__name__)
+
+
+def tool_failed(error: Exception, request: ToolCallRequest) -> str:
+    """Without this, a tool that raises would stop the agent. The model sees only the kind of error:
+    the full text can hold a key or an address, so it goes to the log."""
+    name = request.tool_call["name"]
+    logger.warning("%s failed: %r", name, error)
+    return f"{name} failed: {type(error).__name__}"
+
+
+def close_open_calls(messages: list[Any]) -> list[Any]:
+    """Every tool call needs a result right after it, also when the agent was stopped in between."""
+    out = []
+    for n, m in enumerate(messages):
+        out.append(m)
+        if m.type == "ai":
+            results = takewhile(lambda x: x.type == "tool", messages[n + 1 :])  # only the ones next to it
+            done = {r.tool_call_id for r in results}
+            for call in m.tool_calls:
+                if (call["id"] or "") not in done:
+                    out.append(ToolMessage("No result.", tool_call_id=call["id"] or ""))
+    return out
+
+
+def load_model(name: str) -> Any:
+    return FakeModel() if name == "fake" else init_chat_model(name)
+
+
+def prepare(request: ModelRequest) -> ModelRequest:
+    # The model is loaded here and not at the start: a missing key then fails the answer, not the server.
+    return request.override(model=load_model(model_name()), messages=close_open_calls(request.messages))
+
+
+class PrepareCall(AgentMiddleware):
+    def wrap_model_call(
+        self, request: ModelRequest, handler: Callable[[ModelRequest], ModelResponse]
+    ) -> ModelResponse:
+        return handler(prepare(request))
+
+    async def awrap_model_call(  # langgraph dev uses this one
+        self, request: ModelRequest, handler: Callable[[ModelRequest], Awaitable[ModelResponse]]
+    ) -> ModelResponse:
+        return await handler(prepare(request))

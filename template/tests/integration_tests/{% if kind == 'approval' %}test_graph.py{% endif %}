@@ -1,0 +1,297 @@
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+import pytest
+from langchain_core.messages import AIMessage
+from langchain_core.outputs import ChatGeneration, ChatResult
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.errors import GraphRecursionError
+from langgraph.types import Command
+
+from agent.configuration import notes_db
+from agent.fake import FakeModel
+from agent.graph import build_graph
+from agent.memory import store
+
+CONFIG = {"configurable": {"thread_id": "t"}}
+
+
+def user(text: str) -> dict[str, Any]:
+    return {"messages": [("user", text)]}
+
+
+def question(result: dict[str, Any]) -> dict[str, Any]:
+    """The question that is open now."""
+    value: dict[str, Any] = result["__interrupt__"][0].value
+    return value
+
+
+def yes(result: dict[str, Any]) -> Command[Any]:
+    """The yes a client sends: what it was shown, and the id of the question."""
+    return Command(resume={"approve": question(result)["args"], "id": question(result)["id"]})
+
+
+def no(result: dict[str, Any]) -> Command[Any]:
+    return Command(resume={"id": question(result)["id"]})
+
+
+def notes() -> list[str]:
+    return store.all_notes(notes_db())
+
+
+def saves(*texts: str, call_id: str | None = "call_0") -> AIMessage:
+    """A model reply that asks to save these texts. Every call gets the same id."""
+    calls = [{"name": "save_note", "args": {"text": text}, "id": call_id} for text in texts]
+    return AIMessage("", tool_calls=calls)
+
+
+def script(monkeypatch: pytest.MonkeyPatch, *replies: AIMessage) -> list[list[str]]:
+    """The fake model gives these replies first. Returns the message types it was shown."""
+    queue = list(replies)
+    seen: list[list[str]] = []
+    real = FakeModel._generate
+
+    def generate(self: FakeModel, messages: Any, *args: Any, **kwargs: Any) -> ChatResult:
+        seen.append([message.type for message in messages])
+        if queue:
+            return ChatResult(generations=[ChatGeneration(message=queue.pop(0))])
+        return real(self, messages, *args, **kwargs)
+
+    monkeypatch.setattr(FakeModel, "_generate", generate)
+    return seen
+
+
+def change_text(graph: Any, config: Any, text: str) -> Any:
+    """Edit the text of the last tool call, as a client can do with update_state."""
+    message = graph.get_state(config).values["messages"][-1]
+    call = {**message.tool_calls[0], "args": {"text": text}}
+    return graph.update_state(config, {"messages": [message.model_copy(update={"tool_calls": [call]})]})
+
+
+def before_the_question(graph: Any) -> Any:
+    """The checkpoint where the model has asked and nobody has answered yet."""
+    for state in graph.get_state_history(CONFIG):
+        if state.next and getattr(state.values["messages"][-1], "tool_calls", None):
+            return state.config
+    raise AssertionError("no such checkpoint")
+
+
+@pytest.fixture
+def graph() -> Any:
+    return build_graph(InMemorySaver())
+
+
+def test_nothing_is_saved_before_the_yes(graph: Any) -> None:
+    asked = graph.invoke(user("save a"), CONFIG)
+    assert notes() == []
+    graph.invoke(yes(asked), CONFIG)
+    graph.invoke(yes(asked), CONFIG)  # sent again, for example from a second terminal
+    assert notes() == ["a"]
+
+
+def test_no_saves_nothing_and_closes_the_question(graph: Any) -> None:
+    asked = graph.invoke(user("save a"), CONFIG)
+    result = graph.invoke(no(asked), CONFIG)
+    assert result["messages"][-1].text == "Tool said: not saved"
+    assert notes() == []
+
+
+@pytest.mark.parametrize("step", ["save", "has"])
+def test_a_save_that_fails_closes_the_question(
+    graph: Any, monkeypatch: pytest.MonkeyPatch, step: str
+) -> None:
+    def fail(*args: Any) -> None:
+        raise sqlite3.OperationalError("database is locked")
+
+    asked = graph.invoke(user("save a"), CONFIG)
+    with monkeypatch.context() as broken:
+        broken.setattr(store, step, fail)
+        result = graph.invoke(yes(asked), CONFIG)
+    assert result["messages"][-1].text == "Tool said: not saved: database is locked"
+    graph.invoke(no(asked), CONFIG)  # the store works again, but the old yes is gone
+    assert notes() == []
+
+
+def test_the_model_gets_the_tools(graph: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    given: list[str] = []
+
+    def bind_tools(self: FakeModel, tools: Any, **kwargs: Any) -> FakeModel:
+        given.extend(tool.name for tool in tools)
+        return self
+
+    monkeypatch.setattr(FakeModel, "bind_tools", bind_tools)
+    graph.invoke(user("hi"), CONFIG)
+    assert given == ["save_note", "list_notes"]
+
+
+def test_a_note_is_saved_exactly_as_typed(graph: Any) -> None:
+    text = 'say "salam", \u00e7\u00f6r\u0259k\n\u011f \u0131'
+    graph.invoke(yes(graph.invoke(user(f"save {text}"), CONFIG)), CONFIG)
+    assert notes() == [text]
+
+
+def test_a_save_without_a_text_is_not_asked(graph: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = [
+        {"name": "save_note", "args": {}, "id": "c1"},
+        {"name": "save_note", "args": {"text": 5}, "id": "c2"},
+    ]
+    script(monkeypatch, AIMessage("", tool_calls=calls))
+    result = graph.invoke(user("go"), CONFIG)
+    assert [message.text for message in result["messages"] if message.type == "tool"] == ["not saved"] * 2
+    assert notes() == []
+
+
+def test_two_saves_each_need_a_yes(graph: Any) -> None:
+    asked = graph.invoke(user("save a and b"), CONFIG)
+    asked = graph.invoke(yes(asked), CONFIG)
+    assert question(asked)["args"] == {"text": "b"}
+    assert notes() == []  # nothing is written before the last answer
+    graph.invoke(no(asked), CONFIG)
+    assert notes() == ["a"]
+
+
+def test_the_same_yes_twice_answers_one_question(graph: Any) -> None:
+    asked = graph.invoke(user("save a and a"), CONFIG)
+    first = yes(asked)
+    graph.invoke(first, CONFIG)
+    result = graph.invoke(first, CONFIG)
+    assert question(result)["id"] != question(asked)["id"]  # the second question is still open
+    graph.invoke(no(result), CONFIG)
+    assert notes() == ["a"]
+
+
+def test_the_same_no_twice_answers_one_question(graph: Any) -> None:
+    asked = graph.invoke(user("save a and b"), CONFIG)
+    refusal = no(asked)
+    graph.invoke(refusal, CONFIG)
+    result = graph.invoke(refusal, CONFIG)
+    assert question(result)["args"] == {"text": "b"}
+    graph.invoke(yes(result), CONFIG)
+    assert notes() == ["b"]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    ["yes", "no", True, 5, ["yes"], {"approve": {"text": "a"}}, {"approve": {"text": "a"}, "id": "x"}],
+)
+def test_an_answer_without_the_right_id_leaves_the_question_open(graph: Any, answer: Any) -> None:
+    asked = graph.invoke(user("save a"), CONFIG)
+    result = graph.invoke(Command(resume=answer), CONFIG)
+    assert question(result)["id"] == question(asked)["id"]
+    graph.invoke(yes(asked), CONFIG)
+    assert notes() == ["a"]
+
+
+@pytest.mark.parametrize("approve", ["maybe", "yes", True, {"text": "b"}])
+def test_only_a_yes_that_repeats_the_args_saves(graph: Any, approve: Any) -> None:
+    asked = graph.invoke(user("save a"), CONFIG)
+    graph.invoke(Command(resume={"approve": approve, "id": question(asked)["id"]}), CONFIG)
+    assert notes() == []
+
+
+def test_a_text_changed_before_the_yes_is_asked_again(graph: Any) -> None:
+    asked = graph.invoke(user("save a"), CONFIG)
+    change_text(graph, CONFIG, "b")
+    result = graph.invoke(yes(asked), CONFIG)
+    assert question(result)["args"] == {"text": "b"}
+    assert notes() == []
+
+
+def test_a_text_changed_after_going_back_is_asked_again(graph: Any) -> None:
+    graph.invoke(yes(graph.invoke(user("save a"), CONFIG)), CONFIG)
+    result = graph.invoke(None, change_text(graph, before_the_question(graph), "b"))
+    assert question(result)["args"] == {"text": "b"}
+    graph.invoke(yes(result), CONFIG)
+    assert notes() == ["a", "b"]
+
+
+def test_a_step_that_runs_again_saves_once(graph: Any) -> None:
+    asked = graph.invoke(user("save a"), CONFIG)
+    graph.invoke(yes(asked), CONFIG)
+    graph.invoke(None, before_the_question(graph))
+    graph.invoke(yes(asked), CONFIG)
+    assert notes() == ["a"]
+
+
+def test_a_note_that_is_already_saved_is_not_asked_again(graph: Any) -> None:
+    asked = graph.invoke(user("save a"), CONFIG)
+    store.save(notes_db(), question(asked)["id"], "a")  # a crash right after the save leaves this behind
+    result = graph.invoke(no(asked), CONFIG)  # too late for a no, and the reply must say so
+    assert result["messages"][-1].text == "Tool said: saved"
+    assert notes() == ["a"]
+
+
+def test_an_old_yes_is_ignored_when_the_model_repeats_an_id(
+    graph: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    script(monkeypatch, saves("a"), AIMessage("done"), saves("a"))
+    first = graph.invoke(user("one"), CONFIG)
+    graph.invoke(yes(first), CONFIG)
+    second = graph.invoke(user("two"), CONFIG)
+    result = graph.invoke(yes(first), CONFIG)
+    assert question(result)["id"] == question(second)["id"]
+    assert notes() == ["a"]
+
+
+def test_a_missing_tool_call_id_does_not_break_the_conversation(
+    graph: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen = script(monkeypatch, saves("a", "b", call_id=None), AIMessage("done"), saves("c", call_id=None))
+    asked = graph.invoke(user("one"), CONFIG)
+    graph.invoke(yes(graph.invoke(yes(asked), CONFIG)), CONFIG)  # yes to a, then yes to b
+    graph.invoke(user("two"), CONFIG)  # asks about c
+    result = graph.invoke(user("never mind"), CONFIG)  # and c is left open
+    assert result["messages"][-1].text.startswith("You said:")
+    assert seen[-1] == ["system", "human", "ai", "tool", "tool", "ai", "human", "ai", "tool", "human"]
+    assert notes() == ["a", "b"]
+
+
+def test_an_open_tool_call_is_answered_also_when_its_id_was_used_before(
+    graph: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen = script(monkeypatch, saves("a"), AIMessage("done"), saves("b"))
+    graph.invoke(yes(graph.invoke(user("one"), CONFIG)), CONFIG)
+    graph.invoke(user("two"), CONFIG)  # asks about b
+    graph.invoke(user("never mind"), CONFIG)
+    assert seen[-1] == ["system", "human", "ai", "tool", "ai", "human", "ai", "tool", "human"]
+
+
+def test_a_yes_from_another_conversation_is_ignored(graph: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = saves("a").tool_calls
+    script(monkeypatch, *[AIMessage("", id="m1", tool_calls=calls) for _ in range(2)])
+    other = {"configurable": {"thread_id": "other"}}
+    from_here = yes(graph.invoke(user("go"), CONFIG))
+    asked = graph.invoke(user("go"), other)
+    result = graph.invoke(from_here, other)
+    assert question(result)["id"] == question(asked)["id"]
+    assert notes() == []
+
+
+def test_a_broken_tool_call_next_to_a_good_one_is_answered_too(
+    graph: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    reply = saves("a")
+    reply.invalid_tool_calls = [
+        {"name": "save_note", "args": "{", "id": "call_1", "error": "bad JSON", "type": "invalid_tool_call"}
+    ]
+    seen = script(monkeypatch, reply)
+    graph.invoke(yes(graph.invoke(user("go"), CONFIG)), CONFIG)
+    assert seen[-1] == ["system", "human", "ai", "tool", "tool"]
+
+
+def test_a_model_that_keeps_calling_tools_is_stopped(graph: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    call = {"name": "list_notes", "args": {}, "id": "call_0"}
+    script(monkeypatch, *[AIMessage("", tool_calls=[call]) for _ in range(100)])
+    with pytest.raises(GraphRecursionError):
+        graph.invoke(user("loop"), CONFIG)
+
+
+def test_the_question_survives_a_restart(tmp_path: Path) -> None:
+    path = str(tmp_path / "checkpoints.db")
+    with SqliteSaver.from_conn_string(path) as saver:
+        asked = build_graph(saver).invoke(user("save a"), CONFIG)
+    with SqliteSaver.from_conn_string(path) as saver:
+        build_graph(saver).invoke(yes(asked), CONFIG)
+    assert notes() == ["a"]

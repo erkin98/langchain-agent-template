@@ -1,0 +1,18 @@
+import os
+from dataclasses import dataclass, field
+
+from agent.prompts.system import SYSTEM_PROMPT
+
+RECURSION_LIMIT = 30
+
+
+@dataclass(frozen=True)
+class Context:
+    model: str = field(default_factory=lambda: os.environ.get("MODEL") or "fake")
+    system_prompt: str = SYSTEM_PROMPT
+
+
+def notes_db() -> str:
+    # Not part of Context: a client of the server can set Context.
+    # "or": SQLite would open "" as a database that is gone at once.
+    return os.environ.get("NOTES_DB") or "notes.db"

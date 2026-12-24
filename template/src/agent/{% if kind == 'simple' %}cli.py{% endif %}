@@ -1,0 +1,37 @@
+"""Talk to the agent in the terminal: python -m agent.cli"""
+
+import contextlib
+from typing import Any
+
+from dotenv import load_dotenv
+
+from agent.graph import build_graph
+from agent.memory.checkpointer import open_checkpointer
+
+with contextlib.suppress(ImportError):  # not on Windows
+    import readline  # noqa: F401 - without it the terminal cuts a line at 4096 characters
+
+
+def chat(graph: Any) -> None:
+    config = {"configurable": {"thread_id": "cli"}}
+    while True:
+        message = {"messages": [("user", input("> "))]}
+        try:
+            result = graph.invoke(message, config, durability="sync")
+        except Exception as error:  # noqa: BLE001 - a missing key, no network, the step limit
+            print(f"{type(error).__name__}: {' '.join(str(error).split())}")  # on one line
+            continue
+        print(result["messages"][-1].text)
+
+
+def main() -> None:
+    load_dotenv(".env")  # a variable already set in your shell wins over the file
+    with open_checkpointer() as saver:
+        try:
+            chat(build_graph(saver))
+        except (EOFError, KeyboardInterrupt):
+            print()
+
+
+if __name__ == "__main__":
+    main()

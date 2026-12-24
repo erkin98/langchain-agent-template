@@ -1,0 +1,24 @@
+import os
+import socket
+{% if kind == 'approval' -%}
+from pathlib import Path
+{% endif -%}
+from typing import Any
+
+import pytest
+
+os.environ["LANGSMITH_TRACING"] = "false"
+os.environ["LANGCHAIN_TRACING_V2"] = "false"
+
+
+@pytest.fixture(autouse=True)
+def offline(monkeypatch: pytest.MonkeyPatch{% if kind == 'approval' %}, tmp_path: Path{% endif %}) -> None:
+    def refuse(*args: Any, **kwargs: Any) -> None:
+        raise AssertionError("a test tried to use the network")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket, "getaddrinfo", refuse)
+    monkeypatch.setenv("MODEL", "fake")
+{%- if kind == 'approval' %}
+    monkeypatch.setenv("NOTES_DB", str(tmp_path / "notes.db"))
+{%- endif %}

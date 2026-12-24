@@ -1,0 +1,38 @@
+# {{ project_name }}
+
+Check everything, no key needed:
+
+    uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
+
+Try it, no key needed:
+
+    MODEL=fake uv run python -m agent.cli
+    MODEL=fake uv run langgraph dev --no-browser
+
+The server takes `MODEL` from `.env` first. If there is a `.env`, set `MODEL=fake` in the file.
+
+With a real model, copy `.env.example` to `.env`, fill in the key, then:
+
+    uv run python -m agent.cli
+
+Rules:
+
+{% if kind == 'simple' -%}
+- Tools live in `src/agent/tools/basic.py`. A tool needs types, a docstring for the model, and a place in `TOOLS`.
+- Keep `ToolErrorMiddleware` and `PrepareCall` in `graph.py`. Without them one failed tool or one Ctrl-C breaks the
+  conversation for good, and `MODEL` does nothing.
+- `langgraph dev` runs the agent async: middleware needs the async method too.
+{% else -%}
+- Nothing is saved without a yes. Only `nodes/approve_and_save.py` calls `memory/store.py`. Don't use `ToolNode`.
+- Ask every question in a step before saving anything: the node runs again from the top after each answer.
+- Every answer, yes or no, repeats the question's `id`. A yes also repeats its `args`, as `approve`.
+- The `id` is ours (conversation, message, position, text). Never use the model's tool-call id for it.
+- Never put `except Exception` around `interrupt()`; it swallows the question.
+{% endif -%}
+- Keep the `__init__.py` files empty.
+
+{% if kind == 'simple' -%}
+LangChain's docs: https://docs.langchain.com/oss/python/langchain/agents
+{% else -%}
+LangGraph's docs: https://docs.langchain.com/oss/python/langgraph/overview
+{% endif -%}

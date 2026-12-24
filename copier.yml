@@ -1,0 +1,97 @@
+_min_copier_version: "9.19.0"
+_subdirectory: template
+_envops:
+  undefined: jinja2.StrictUndefined
+_skip_if_exists:
+  - .env
+_message_after_copy: |
+  Next, in the new folder:
+    uv sync
+    git init && git add -A && git commit -m "New project"
+  Then read README.md. Updates need a Git repository with everything committed.
+_message_after_update: |
+  Copier reports no error when it deletes a file or leaves a conflict.
+  Look for deleted files and conflict marks in `git status`.
+
+kind:
+  type: str
+  help: What do you want to build?
+  choices:
+    Simple agent with tools: simple
+    Agent that asks before it saves: approval
+  default: simple
+
+project_name:
+  type: str
+  help: Name of your project
+  default: My assistant
+  validator: >-
+    {% if project_name | regex_search('[\x00-\x1f\x7f-\x9f\u2028\u2029]') %}Use one line, without tabs{% endif %}
+    {% set s = (project_name | replace('İ','I') | lower | replace('ə','e') | replace('ı','i') | replace('ö','o') | replace('ü','u') | replace('ç','c') | replace('ş','s') | replace('ğ','g') | regex_replace('[^a-z0-9]+','_')).strip('_') %}{% if not s.isidentifier() or s in ['and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield','none','true','false'] %}Cannot make a package name from this{% elif s | length > 100 %}Use a shorter name{% endif %}
+
+description:
+  type: str
+  help: What it does, in one line
+  default: >-
+    {% if kind == 'approval' -%}
+    A small text agent that keeps short notes. It never saves a note without your yes.
+    {%- else -%}
+    A small text agent that can use tools.
+    {%- endif %}
+  validator: >-
+    {% if description | regex_search('[\x00-\x1f\x7f-\x9f\u2028\u2029]') %}Use one line, without tabs
+    {% elif description and not description.strip() %}Write something or leave it empty{% endif %}
+
+author_name:
+  type: str
+  help: Your name (you can leave it empty)
+  default: ""
+  validator: >-
+    {% if author_name | regex_search('[\x00-\x1f\x7f-\x9f\u2028\u2029]') %}Use one line, without tabs
+    {% elif author_name and not author_name.strip() %}Write something or leave it empty{% endif %}
+
+author_email:
+  type: str
+  help: Your email address (you can leave it empty)
+  default: ""
+  when: "{{ author_name != '' }}"
+  validator: >-
+    {% set part = "[A-Za-z0-9_%+'-]+" %}
+    {% if author_email and not author_email | regex_search('^' ~ part ~ '([.]' ~ part ~ ')*@[A-Za-z0-9-]+([.][A-Za-z0-9-]+)+\\Z') %}
+    Example: name@example.com{% endif %}
+
+package_name:
+  type: str
+  ask: false
+  default: "{{ (project_name | replace('İ','I') | lower | replace('ə','e') | replace('ı','i') | replace('ö','o') | replace('ü','u') | replace('ç','c') | replace('ş','s') | replace('ğ','g') | regex_replace('[^a-z0-9]+','_')).strip('_') }}"
+
+provider:
+  type: str
+  help: Model provider
+  choices:
+    OpenAI: openai
+    Anthropic: anthropic
+    Google Gemini: google_genai
+  default: openai
+
+repository:
+  type: str
+  help: Web address of its Git repository (you can leave it empty)
+  default: ""
+  validator: >-
+    {% if repository and not repository | regex_search('^https?://[^\x00-\x20\x7f-\xa0\u2028\u2029<>"@/]+(/[^\x00-\x20\x7f-\xa0\u2028\u2029<>"]*)?\\Z') %}
+    Example: https://github.com/you/bot{% endif %}
+
+licence:
+  type: str
+  help: Licence of your new project
+  choices:
+    MIT: MIT
+    Apache 2.0: Apache-2.0
+    No licence: none
+  default: MIT
+
+ai_files:
+  type: bool
+  help: Add files that help AI coding tools?
+  default: true

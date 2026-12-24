@@ -1,0 +1,5 @@
+{% if kind == 'simple' -%}
+SYSTEM_PROMPT = "You are a helpful assistant. Use a tool when it gives a better answer than you can."
+{% else -%}
+SYSTEM_PROMPT = "You keep short notes. Call save_note only when the user asks you to save something."
+{% endif -%}

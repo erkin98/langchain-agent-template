@@ -1,0 +1,10 @@
+from typing import Any
+
+from langgraph.graph import END
+
+from agent.state import State
+
+
+def route_after_model(state: State) -> str:
+    last: Any = state["messages"][-1]
+    return "approve_and_save" if last.tool_calls else END

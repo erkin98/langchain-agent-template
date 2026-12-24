@@ -1,0 +1,25 @@
+import json
+from pathlib import Path
+
+import pytest
+
+{% if kind == 'approval' -%}
+from agent.configuration import Context, notes_db
+{%- else -%}
+from agent.configuration import model_name
+{%- endif %}
+
+
+def test_langgraph_dev_reads_the_env_file() -> None:
+    config = json.loads((Path(__file__).parents[2] / "langgraph.json").read_text())
+    assert config["env"] == ".env"
+
+
+def test_an_empty_line_in_the_env_file_means_the_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MODEL", "")
+{%- if kind == 'approval' %}
+    monkeypatch.setenv("NOTES_DB", "")
+    assert Context().model == "fake" and notes_db() == "notes.db"
+{%- else %}
+    assert model_name() == "fake"
+{%- endif %}

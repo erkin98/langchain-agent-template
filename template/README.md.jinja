@@ -1,0 +1,98 @@
+# {{ project_name }}
+
+{% if description -%}
+> {{ description }}
+
+{% endif -%}
+{% if repository -%}
+Repository: <{{ repository }}>
+
+{% endif -%}
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/).
+
+    uv sync
+    MODEL=fake uv run python -m agent.cli
+
+{% if kind == 'approval' -%}
+`MODEL=fake` needs no key. Type `save buy milk`, answer `yes`, then type `list`. Press Ctrl-D to leave.
+{% else -%}
+`MODEL=fake` needs no key. Type `divide 6 by 3` or `time`: each one calls a tool. Press Ctrl-D to leave.
+
+## Add a tool
+
+Write a function in `src/agent/tools/basic.py` and add it to `TOOLS`:
+
+    @tool
+    def word_count(text: str) -> int:
+        """Count the words in a text."""
+        return len(text.split())
+
+    TOOLS = [current_time, divide, word_count]
+
+If you remove an example, remove its test in `tests/unit_tests/test_tools.py` too.
+
+The model sees the name, the types and the text in quotes, so say there what the tool is for.
+If a tool raises an error, the conversation goes on: the model gets the kind of error, the log gets all of it.
+{% endif %}
+## With a real model
+
+Copy `.env.example` to `.env` and fill in the key. Then:
+
+    uv run python -m agent.cli
+
+`MODEL` in `.env` chooses who answers. Write the provider, a colon and the model's name, for example
+`{{ {'openai': 'openai:gpt-6.1-sol', 'anthropic': 'anthropic:claude-sonnet-5-6', 'google_genai': 'google_genai:gemini-4-hydrogen'}[provider] }}`. For a provider you did not choose, first add its package,
+for example `uv add langchain-{{ 'anthropic' if provider == 'openai' else 'openai' }}`.
+
+## As a server
+
+    uv run langgraph dev --no-browser
+
+It reads `.env` too. Restart it after you change that file. When a run fails, the reason is in the server's log.
+It sends usage data unless you set `LANGGRAPH_CLI_NO_ANALYTICS=1` first.
+
+If your shell and `.env` both set `MODEL`:
+
+- the terminal (`python -m agent.cli`) takes your shell's value;
+- the server takes the value in `.env`.
+
+{% if kind == 'approval' -%}
+## Answering over HTTP
+
+A question looks like `{"tool": "save_note", "args": {...}, "id": "..."}`. Every answer repeats the `id`:
+
+- yes: `{"approve": <args>, "id": <id>}`
+- no: `{"id": <id>}`
+
+Send the answer as `command={"resume": <answer>}` on the same thread. Anything without that `id` leaves the question
+open. Answer every question before you send a new message: until the last answer nothing is saved.
+
+## Your notes
+
+Notes are in `notes.db`, the terminal's conversation is in `checkpoints.db`. Both are made in the folder you start
+from, and `.env` is read from there too, so start in the project folder. Set `NOTES_DB` to keep the notes elsewhere.
+Use one environment per project: the package is always called `agent`.
+{% else -%}
+## Your conversation
+
+The terminal keeps its conversation in `checkpoints.db`. Delete that file to start a new one. It is made in the folder
+you start from, and `.env` is read from there too, so start in the project folder.
+Use one environment per project: the package is always called `agent`.
+{% endif %}
+## Check it
+
+    uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
+
+## Update it
+
+Updates need a Git repository with everything committed.
+
+    uv tool install copier
+    copier update
+    git status
+    uv sync
+
+Look for deleted files and conflict marks in `git status`: Copier reports no error for either.
+If a new version of the template no longer has a file, your changes in it are deleted too.

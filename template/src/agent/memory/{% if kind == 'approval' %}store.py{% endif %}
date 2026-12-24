@@ -1,0 +1,25 @@
+"""The only code that writes. The key makes a repeated write do nothing."""
+
+import sqlite3
+from contextlib import closing
+
+
+def _connect(path: str) -> sqlite3.Connection:
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE IF NOT EXISTS notes (key TEXT PRIMARY KEY, text TEXT NOT NULL)")
+    return con
+
+
+def save(path: str, key: str, text: str) -> None:
+    with closing(_connect(path)) as con, con:
+        con.execute("INSERT OR IGNORE INTO notes (key, text) VALUES (?, ?)", (key, text))
+
+
+def all_notes(path: str) -> list[str]:
+    with closing(_connect(path)) as con:
+        return [row[0] for row in con.execute("SELECT text FROM notes ORDER BY rowid")]
+
+
+def has(path: str, key: str) -> bool:
+    with closing(_connect(path)) as con:
+        return con.execute("SELECT 1 FROM notes WHERE key = ?", (key,)).fetchone() is not None

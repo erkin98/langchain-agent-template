@@ -1,0 +1,21 @@
+"""Two small examples. Put your own tools here and add them to TOOLS.
+If you remove an example, remove its test in tests/unit_tests/test_tools.py too."""
+
+from datetime import datetime
+
+from langchain.tools import tool
+
+
+@tool
+def current_time() -> str:
+    """Tell the date and the time of the computer the agent runs on."""
+    return datetime.now().astimezone().isoformat(timespec="minutes")
+
+
+@tool
+def divide(a: float, b: float) -> float:
+    """Divide a by b."""
+    return a / b
+
+
+TOOLS = [current_time, divide]

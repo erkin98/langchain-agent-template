@@ -1,0 +1,24 @@
+from typing import Any
+
+from langchain.agents import create_agent
+from langchain.agents.middleware import ToolErrorMiddleware
+
+from agent.configuration import RECURSION_LIMIT
+from agent.fake import FakeModel
+from agent.middleware import PrepareCall, tool_failed
+from agent.prompts.system import SYSTEM_PROMPT
+from agent.tools.basic import TOOLS
+
+
+def build_graph(checkpointer: Any = None) -> Any:
+    agent = create_agent(
+        FakeModel(),  # PrepareCall puts the model from MODEL in its place
+        TOOLS,
+        system_prompt=SYSTEM_PROMPT,
+        middleware=[ToolErrorMiddleware(tool_failed), PrepareCall()],
+        checkpointer=checkpointer,
+    )
+    return agent.with_config(recursion_limit=RECURSION_LIMIT)
+
+
+graph = build_graph()

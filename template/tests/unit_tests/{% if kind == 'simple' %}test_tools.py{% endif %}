@@ -1,0 +1,21 @@
+from datetime import datetime, timedelta
+
+from agent.graph import build_graph
+from agent.tools.basic import current_time, divide
+
+
+def test_the_time_is_now_and_has_a_time_zone() -> None:
+    told = datetime.fromisoformat(current_time.invoke({}))
+    assert timedelta(0) <= datetime.now().astimezone() - told < timedelta(minutes=2)
+
+
+def test_divide() -> None:
+    assert divide.invoke({"a": 1, "b": 4}) == 0.25
+
+
+def test_the_fake_model_uses_both_examples() -> None:
+    def ask(text: str) -> str:
+        return str(build_graph().invoke({"messages": [("user", text)]})["messages"][-1].text)
+
+    assert ask("divide 6 by 3") == "Tool said: 2.0"
+    assert ask("time").startswith("Tool said: 20")

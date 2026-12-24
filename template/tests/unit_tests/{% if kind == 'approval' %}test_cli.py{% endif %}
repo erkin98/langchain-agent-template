@@ -1,0 +1,97 @@
+from pathlib import Path
+
+import pytest
+
+from agent import cli
+from agent.configuration import notes_db
+from agent.memory import store
+
+QUESTION = "Save 'a'? [yes/no] "
+
+
+@pytest.fixture(autouse=True)
+def in_a_new_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.chdir(tmp_path)  # cli.py reads .env and writes checkpoints.db here
+
+
+def type_lines(monkeypatch: pytest.MonkeyPatch, *lines: str | BaseException) -> list[str]:
+    """input() returns these lines one by one, then ends like Ctrl-D. Returns the prompts."""
+    queue = list(lines)
+    prompts: list[str] = []
+
+    def fake_input(prompt: str = "") -> str:
+        prompts.append(prompt)
+        line = queue.pop(0) if queue else EOFError()
+        if isinstance(line, BaseException):
+            raise line
+        return line
+
+    monkeypatch.setattr("builtins.input", fake_input)
+    return prompts
+
+
+def test_yes_in_any_case_saves(monkeypatch: pytest.MonkeyPatch) -> None:
+    type_lines(monkeypatch, "save a")
+    cli.main()  # closed at the question
+    type_lines(monkeypatch, "Yes", "save b", " YES ")
+    cli.main()
+    assert store.all_notes(notes_db()) == ["a", "b"]
+
+
+@pytest.mark.parametrize("unclear", ["maybe", "", "y", "yes please"])
+def test_an_unclear_answer_is_asked_again(monkeypatch: pytest.MonkeyPatch, unclear: str) -> None:
+    prompts = type_lines(monkeypatch, "save a", unclear, "no")
+    cli.main()
+    assert prompts.count(QUESTION) == 2  # asked again once, then "no" closed it
+    assert store.all_notes(notes_db()) == []
+
+
+@pytest.mark.parametrize("key", [KeyboardInterrupt(), EOFError()], ids=["ctrl-c", "ctrl-d"])
+@pytest.mark.parametrize("before", [[], ["save a"]], ids=["at the prompt", "at the question"])
+def test_ctrl_c_and_ctrl_d_leave_quietly(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], before: list[str], key: BaseException
+) -> None:
+    type_lines(monkeypatch, *before, key)
+    try:
+        cli.main()
+    except KeyboardInterrupt:
+        pytest.fail("Ctrl-C was not handled")
+    assert capsys.readouterr().out == "\n"
+
+
+def test_an_error_is_printed_on_one_line(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("MODEL", "nonsense")  # this error message has several lines
+    type_lines(monkeypatch, "hi")
+    cli.main()
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert len(lines) == 1 and lines[0].startswith("ValueError: ")
+
+
+def test_the_env_file_is_read(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    (tmp_path / ".env").write_text("MODEL=nonsense\n")
+    monkeypatch.delenv("MODEL")
+    type_lines(monkeypatch, "hi")
+    cli.main()
+    assert "model='nonsense'" in capsys.readouterr().out
+
+
+def test_without_an_env_file_the_fake_model_answers(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("MODEL")
+    type_lines(monkeypatch, "hi")
+    cli.main()
+    assert "You said: ['hi']" in capsys.readouterr().out
+
+
+def test_the_shell_wins_over_the_env_file(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    (tmp_path / ".env").write_text("MODEL=nonsense\n")
+    type_lines(monkeypatch, "hi")  # conftest.py has set MODEL=fake, as a shell would
+    cli.main()
+    assert "You said: ['hi']" in capsys.readouterr().out

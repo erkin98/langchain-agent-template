@@ -1,0 +1,10 @@
+from pathlib import Path
+
+from agent.memory import store
+
+
+def test_the_same_key_is_stored_once(tmp_path: Path) -> None:
+    path = str(tmp_path / "notes.db")
+    store.save(path, "k", "a")
+    store.save(path, "k", "a")
+    assert store.all_notes(path) == ["a"]

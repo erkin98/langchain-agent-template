@@ -1,0 +1,36 @@
+"""A small fake model: MODEL=fake runs without a key. "time" and "divide 6 by 3" call a tool."""
+
+import re
+from typing import Any
+from uuid import uuid4
+
+from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_core.messages import AIMessage
+from langchain_core.outputs import ChatGeneration, ChatResult
+
+
+def call(name: str, **args: Any) -> AIMessage:
+    return AIMessage("", tool_calls=[{"name": name, "args": args, "id": f"call_{uuid4().hex}"}])
+
+
+class FakeModel(BaseChatModel):
+    @property
+    def _llm_type(self) -> str:
+        return "fake"
+
+    def bind_tools(self, tools: Any, **kwargs: Any) -> Any:
+        return self
+
+    def _generate(
+        self, messages: Any, stop: Any = None, run_manager: Any = None, **kwargs: Any
+    ) -> ChatResult:
+        last = messages[-1]
+        if last.type == "tool":
+            reply = AIMessage(f"Tool said: {last.text}")
+        elif last.text == "time":
+            reply = call("current_time")
+        elif numbers := re.fullmatch(r"divide (\S+) by (\S+)", last.text):
+            reply = call("divide", a=numbers[1], b=numbers[2])
+        else:
+            reply = AIMessage(f"You said: {[m.text for m in messages if m.type == 'human']}")
+        return ChatResult(generations=[ChatGeneration(message=reply)])

@@ -1,0 +1,138 @@
+import asyncio
+import sys
+from typing import Any
+
+import pytest
+from langchain.tools import tool
+from langchain_core.messages import AIMessage
+from langchain_core.outputs import ChatGeneration, ChatResult
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.errors import GraphRecursionError
+
+from agent import graph as graph_module
+from agent.fake import FakeModel, call
+from agent.graph import build_graph
+from agent.prompts.system import SYSTEM_PROMPT
+
+CONFIG = {"configurable": {"thread_id": "t"}}
+
+
+@tool
+def share(total: float, people: int) -> float:
+    """Share a bill. A tool of these tests, so that you can replace the ones in tools/."""
+    return total / people
+
+
+def user(text: str) -> dict[str, Any]:
+    return {"messages": [("user", text)]}
+
+
+def script(monkeypatch: pytest.MonkeyPatch, *replies: AIMessage) -> list[list[Any]]:
+    """The fake model gives these replies first. Returns the messages it was shown, call by call."""
+    queue = list(replies)
+    seen: list[list[Any]] = []
+    real = FakeModel._generate
+
+    def generate(self: FakeModel, messages: Any, *args: Any, **kwargs: Any) -> ChatResult:
+        seen.append(list(messages))
+        if queue:
+            return ChatResult(generations=[ChatGeneration(message=queue.pop(0))])
+        return real(self, messages, *args, **kwargs)
+
+    monkeypatch.setattr(FakeModel, "_generate", generate)
+    return seen
+
+
+def types(messages: list[Any]) -> list[str]:
+    return [message.type for message in messages]
+
+
+@pytest.fixture
+def graph(monkeypatch: pytest.MonkeyPatch) -> Any:
+    monkeypatch.setattr(graph_module, "TOOLS", [share])
+    return build_graph(InMemorySaver())
+
+
+def test_the_agent_calls_a_tool_and_answers(graph: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    script(monkeypatch, call("share", total=6, people=3))
+    result = graph.invoke(user("hi"), CONFIG)
+    assert types(result["messages"]) == ["human", "ai", "tool", "ai"]
+    assert result["messages"][-1].text == "Tool said: 2.0"
+
+
+def test_the_model_gets_the_tools_and_the_prompt(graph: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    given: list[str] = []
+
+    def bind_tools(self: FakeModel, tools: Any, **kwargs: Any) -> FakeModel:
+        given.extend(tool.name for tool in tools)
+        return self
+
+    monkeypatch.setattr(FakeModel, "bind_tools", bind_tools)
+    seen = script(monkeypatch)
+    graph.invoke(user("hi"), CONFIG)
+    assert given == ["share"]
+    assert seen[0][0].type == "system" and seen[0][0].text == SYSTEM_PROMPT
+
+
+def test_a_tool_that_raises_does_not_end_the_conversation(
+    graph: Any, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    seen = script(monkeypatch, call("share", total=1, people=0))
+    result = graph.invoke(user("hi"), CONFIG)
+    assert result["messages"][-1].text == "Tool said: share failed: ZeroDivisionError"
+    assert "division by zero" in caplog.text  # the whole error is for you, not for the model
+    graph.invoke(user("hi"), CONFIG)
+    assert types(seen[-1]) == ["system", "human", "ai", "tool", "ai", "human"]
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="asyncio opens a socket there, which conftest.py forbids")
+def test_langgraph_dev_can_run_it(graph: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    # async, unlike the terminal
+    assert asyncio.run(graph_module.graph.ainvoke(user("hi")))["messages"][-1].text == "You said: ['hi']"
+    seen = script(monkeypatch, call("share", total=1, people=0))
+    stopped = call("share").model_copy(update={"tool_calls": [{"name": "share", "args": {}, "id": None}]})
+    history = {"messages": [("user", "one"), stopped, ("user", "two")]}
+    result = asyncio.run(graph.ainvoke(history, CONFIG))
+    assert types(seen[0]) == ["system", "human", "ai", "tool", "human"]
+    assert result["messages"][-1].text == "Tool said: share failed: ZeroDivisionError"
+
+
+def test_without_a_key_only_the_answer_fails(graph: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MODEL", "nonsense")
+    assert build_graph().get_graph().nodes  # langgraph dev asks for this before anybody has written
+    with pytest.raises(ValueError, match="nonsense"):
+        graph.invoke(user("hi"), CONFIG)
+
+
+def test_a_wrong_argument_does_not_end_the_conversation(graph: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    script(monkeypatch, call("share", total="six", people=3))
+    result = graph.invoke(user("hi"), CONFIG)
+    assert "valid number" in result["messages"][-1].text
+
+
+def test_a_conversation_that_was_stopped_in_a_tool_goes_on(monkeypatch: pytest.MonkeyPatch) -> None:
+    stop = iter([False, True])
+
+    @tool
+    def slow() -> str:
+        """Take a long time."""
+        if next(stop):
+            raise KeyboardInterrupt  # you press Ctrl-C
+        return "done"
+
+    monkeypatch.setattr(graph_module, "TOOLS", [slow])
+    graph = build_graph(InMemorySaver())
+    reply = call("slow")
+    seen = script(monkeypatch, reply, AIMessage("ok"), reply.model_copy())  # a model can use an id again
+    graph.invoke(user("one"), CONFIG)
+    with pytest.raises(KeyboardInterrupt):
+        graph.invoke(user("two"), CONFIG, durability="sync")
+    graph.invoke(user("hi"), CONFIG)
+    # a real model refuses a tool call that has no result right after it
+    assert types(seen[-1]) == ["system", "human", "ai", "tool", "ai", "human", "ai", "tool", "human"]
+
+
+def test_a_model_that_keeps_calling_tools_is_stopped(graph: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    script(monkeypatch, *[call("share", total=1, people=1) for _ in range(100)])
+    with pytest.raises(GraphRecursionError):
+        graph.invoke(user("loop"), CONFIG)
