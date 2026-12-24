@@ -102,6 +102,9 @@ def test_every_optional_answer_empty(tmp_path, kind):
     assert (tmp_path / "README.md").read_text().startswith("# My assistant\n\n## Run it\n")
     assert [p for p in files(tmp_path) if "\n\n\n" in p.read_text() and p.suffix != ".py"] == []
     assert not any((tmp_path / name).exists() for name in [*AI_FILES, "LICENSE"])
+    # the template's own licence asks for this, whatever the answers are
+    notice = " ".join((tmp_path / "THIRD_PARTY_NOTICES.md").read_text().split())
+    assert " ".join((Path(TEMPLATE) / "LICENSE").read_text().split()) in notice
     check(tmp_path)
 
 

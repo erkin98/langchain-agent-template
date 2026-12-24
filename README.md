@@ -1,7 +1,7 @@
 # LangChain + LangGraph agent, a Copier template
 
 [![Tests](https://github.com/erkin98/langchain-agent-template/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/erkin98/langchain-agent-template/actions/workflows/test.yml)
-[![Licence: MIT-0](https://img.shields.io/badge/licence-MIT--0-blue)](LICENSE)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 Answer a few questions and get a small text agent that runs at once, with tests that pass and no key needed.
 Later, `copier update` brings the improvements of this template into your project.
@@ -85,5 +85,5 @@ the old kind has are deleted, and your changes in them too.
 
 ## Licence
 
-[MIT-0](LICENSE): use this template for anything, no credit needed. A project you make with it is yours, under the licence
-you choose in the questions.
+[MIT](LICENSE). A new project contains code of this template, so it gets a `THIRD_PARTY_NOTICES.md` with this
+licence: keep that file. Your own code is yours, under the licence you choose in the questions.
