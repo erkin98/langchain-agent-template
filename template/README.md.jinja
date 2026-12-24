@@ -33,6 +33,9 @@ Write a function in `src/agent/tools/basic.py` and add it to `TOOLS`:
 
 If you remove an example, remove its test in `tests/unit_tests/test_tools.py` too.
 
+Use a plain `def`: the terminal cannot run `async def` tools. Give a slow tool a time limit, because Ctrl-C waits until
+a running tool has finished.
+
 The model sees the name, the types and the text in quotes, so say there what the tool is for.
 If a tool raises an error, the conversation goes on: the model gets the kind of error, the log gets all of it.
 {% endif %}
@@ -73,11 +76,15 @@ open. Answer every question before you send a new message: until the last answer
 
 Notes are in `notes.db`, the terminal's conversation is in `checkpoints.db`. Both are made in the folder you start
 from, and `.env` is read from there too, so start in the project folder. Set `NOTES_DB` to keep the notes elsewhere.
+One terminal at a time: a second one in the same folder refuses to start.
+
+`checkpoints.db` grows quickly, to about 100 MB after 200 turns. Delete it to start a new conversation; your notes stay.
 Use one environment per project: the package is always called `agent`.
 {% else -%}
 ## Your conversation
 
-The terminal keeps its conversation in `checkpoints.db`. Delete that file to start a new one. It is made in the folder
+The terminal keeps its conversation in `checkpoints.db`. Delete that file to start a new one: it grows
+quickly, to about 100 MB after 200 turns. One terminal at a time can use it. It is made in the folder
 you start from, and `.env` is read from there too, so start in the project folder.
 Use one environment per project: the package is always called `agent`.
 {% endif %}

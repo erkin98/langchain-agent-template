@@ -8,6 +8,7 @@ from agent.configuration import Context, notes_db
 {%- else -%}
 from agent.configuration import model_name
 {%- endif %}
+from agent.memory.checkpointer import open_checkpointer
 
 
 def test_langgraph_dev_reads_the_env_file() -> None:
@@ -23,3 +24,12 @@ def test_an_empty_line_in_the_env_file_means_the_default(monkeypatch: pytest.Mon
 {%- else %}
     assert model_name() == "fake"
 {%- endif %}
+
+
+def test_only_one_terminal_goes_on_with_a_conversation(tmp_path: Path) -> None:
+    path = str(tmp_path / "checkpoints.db")
+    second = open_checkpointer(path)
+    with open_checkpointer(path), pytest.raises(SystemExit, match="Another terminal"):
+        second.__enter__()
+    with open_checkpointer(path):  # the first one is closed: free again
+        pass

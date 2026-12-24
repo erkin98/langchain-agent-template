@@ -1,3 +1,6 @@
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -88,3 +91,19 @@ def test_the_shell_wins_over_the_env_file(
     type_lines(monkeypatch, "hi")  # conftest.py has set MODEL=fake, as a shell would
     cli.main()
     assert "You said: ['hi']" in capsys.readouterr().out
+
+
+def test_an_empty_line_is_not_sent(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    type_lines(monkeypatch, "", "  ", "hi")
+    cli.main()
+    assert "You said: ['hi']" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="C.UTF-8 is not everywhere")
+def test_letters_survive_a_plain_c_locale() -> None:
+    code = "import agent.cli, locale; print(locale.setlocale(locale.LC_CTYPE))"
+    env = {**os.environ, "LC_ALL": "C"}
+    said = subprocess.run([sys.executable, "-c", code], env=env, check=True, capture_output=True, text=True)
+    assert said.stdout.strip() == "C.UTF-8"

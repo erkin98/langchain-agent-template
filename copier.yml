@@ -12,6 +12,7 @@ _message_after_copy: |
 _message_after_update: |
   Copier reports no error when it deletes a file or leaves a conflict.
   Look for deleted files and conflict marks in `git status`.
+  If you chose another kind of agent, check the description in README.md and pyproject.toml.
 
 kind:
   type: str

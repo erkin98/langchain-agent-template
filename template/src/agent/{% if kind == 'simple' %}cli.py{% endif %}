@@ -1,6 +1,8 @@
 """Talk to the agent in the terminal: python -m agent.cli"""
 
 import contextlib
+import locale
+import os
 from typing import Any
 
 from dotenv import load_dotenv
@@ -8,14 +10,23 @@ from dotenv import load_dotenv
 from agent.graph import build_graph
 from agent.memory.checkpointer import open_checkpointer
 
+if locale.setlocale(locale.LC_CTYPE) in ("C", "POSIX"):  # there readline can crash on any ə, é or –
+    with contextlib.suppress(locale.Error):
+        os.environ["LC_ALL"] = locale.setlocale(locale.LC_CTYPE, "C.UTF-8")
 with contextlib.suppress(ImportError):  # not on Windows
     import readline  # noqa: F401 - without it the terminal cuts a line at 4096 characters
+
+
+def read_line() -> str:
+    while not (line := input("> ")).strip():
+        pass  # some models refuse an empty message
+    return line
 
 
 def chat(graph: Any) -> None:
     config = {"configurable": {"thread_id": "cli"}}
     while True:
-        message = {"messages": [("user", input("> "))]}
+        message = {"messages": [("user", read_line())]}
         try:
             result = graph.invoke(message, config, durability="sync")
         except Exception as error:  # noqa: BLE001 - a missing key, no network, the step limit

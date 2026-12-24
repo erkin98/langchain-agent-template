@@ -1,5 +1,6 @@
 """A small fake model: MODEL=fake runs without a key. "save X and Y" asks to save two notes."""
 
+from itertools import takewhile
 from typing import Any
 from uuid import uuid4
 
@@ -21,7 +22,8 @@ class FakeModel(BaseChatModel):
     ) -> ChatResult:
         last = messages[-1]
         if last.type == "tool":
-            reply = AIMessage(f"Tool said: {last.text}")
+            results = [m.text for m in takewhile(lambda m: m.type == "tool", reversed(messages))]
+            reply = AIMessage(f"Tool said: {', '.join(reversed(results))}")
         elif last.text.startswith("save "):
             parts = last.text[5:].split(" and ")
             calls = [{"name": "save_note", "args": {"text": p}, "id": f"call_{uuid4().hex}"} for p in parts]
