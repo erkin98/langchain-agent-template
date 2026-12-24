@@ -1,5 +1,8 @@
 # LangChain + LangGraph agent, a Copier template
 
+[![Tests](https://github.com/erkin98/langchain-agent-template/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/erkin98/langchain-agent-template/actions/workflows/test.yml)
+[![Licence: MIT-0](https://img.shields.io/badge/licence-MIT--0-blue)](LICENSE)
+
 Answer a few questions and get a small text agent that runs at once, with tests that pass and no key needed.
 Later, `copier update` brings the improvements of this template into your project.
 
@@ -80,4 +83,7 @@ Copier asks the questions again, with your answers filled in. It keeps your chan
 deleted files in `git status`: Copier reports no error for either. If you choose the other kind, the files that only
 the old kind has are deleted, and your changes in them too.
 
-Generated projects belong to their owners.
+## Licence
+
+[MIT-0](LICENSE): use this template for anything, no credit needed. A project you make with it is yours, under the licence
+you choose in the questions.
