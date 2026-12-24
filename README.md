@@ -9,7 +9,7 @@ A [Copier](https://copier.readthedocs.io) template for LangChain + LangGraph age
 You need [uv](https://docs.astral.sh/uv/) and Git.
 
 ```bash
-uvx copier copy gh:erkin98/langchain-agent-template my-agent
+uvx copier copy https://github.com/erkin98/langchain-agent-template my-agent
 ```
 
 It asks a few questions and creates the project. The project's own README says how to run it.
