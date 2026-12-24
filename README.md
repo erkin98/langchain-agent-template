@@ -8,7 +8,7 @@ Later, `copier update` brings the improvements of this template into your projec
 You need [uv](https://docs.astral.sh/uv/) and Git.
 
     uv tool install copier
-    copier copy gh:<owner>/langchain-agent-template my-agent
+    copier copy gh:erkin98/langchain-agent-template my-agent
 
 Then try your agent:
 
