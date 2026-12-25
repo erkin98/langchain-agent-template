@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 1090" width="880" height="1090" role="img" aria-labelledby="t d">
+<title id="t">LangChain + LangGraph project structure</title>
+<desc id="d">Left: the folder tree of a new project. Right: what each file does. Below: how to run it, and the graph it builds.</desc>
+<style>text{font:14px system-ui, -apple-system, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif} .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace} .b{font-weight:700} .fill{fill:var(--c)} .line{stroke:var(--c);fill:none}
+.page{--c:#ffffff} .panel{--c:#fbfdfc} .edge{--c:#b9c8c4} .bar1{--c:#bfe5dd} .bar2{--c:#f4dfb6} .ink{--c:#16211f} .soft{--c:#4a5956} .branch{--c:#a5b4b1} .folder{--c:#d99a2b} .sheet{--c:#ffffff} .sheetline{--c:#3c8f82} .one{--c:#0f766e} .two{--c:#b4531f} .tag{--c:#16211f} .tagink{--c:#ffffff} .term{--c:#16211f} .termink{--c:#d8e5e2} .termkey{--c:#7fdccc}
+@media (prefers-color-scheme:dark){.page{--c:#0f1417} .panel{--c:#151c1f} .edge{--c:#33413f} .bar1{--c:#1d4a43} .bar2{--c:#4d3d1c} .ink{--c:#e8efed} .soft{--c:#a7b5b2} .branch{--c:#53625f} .folder{--c:#e0ab4c} .sheet{--c:#1c2528} .sheetline{--c:#62c4b4} .one{--c:#4fd1c0} .two{--c:#f0955f} .tag{--c:#e8efed} .tagink{--c:#0f1417} .term{--c:#080b0c} .termink{--c:#d8e5e2} .termkey{--c:#7fdccc}}</style>
+<rect class="fill page" width="880" height="1090" rx="8"/>
+<text x="440.0" y="42" class="fill ink b" style="font-size:27px" text-anchor="middle">LangChain + LangGraph Project Structure</text>
+<text x="440.0" y="67" class="fill soft" style="font-size:15px" text-anchor="middle">The files of a new project, and what each one does</text>
+<rect class="fill panel" x="16" y="84" width="316" height="802" rx="8"/><rect class="line edge" x="16" y="84" width="316" height="802" rx="8"/>
+<rect class="fill bar1" x="22" y="90" width="304" height="32" rx="5"/><text x="34" y="111" class="fill ink b" style="font-size:15px">Folder tree</text>
+<rect class="fill panel" x="344" y="84" width="520" height="802" rx="8"/><rect class="line edge" x="344" y="84" width="520" height="802" rx="8"/>
+<rect class="fill bar2" x="350" y="90" width="508" height="32" rx="5"/><text x="362" y="111" class="fill ink b" style="font-size:15px">What each file does</text>
+<path class="line branch" stroke-width="1.200" d="M40 153V167H49"/>
+<path class="line branch" stroke-width="1.200" d="M40 167V191H49"/>
+<path class="line branch" stroke-width="1.200" d="M40 191V215H49"/>
+<path class="line branch" stroke-width="1.200" d="M40 215V239H49"/>
+<path class="line branch" stroke-width="1.200" d="M40 239V263H49"/>
+<path class="line branch" stroke-width="1.200" d="M40 263V287H49"/>
+<path class="line branch" stroke-width="1.200" d="M60 297V311H69"/>
+<path class="line branch" stroke-width="1.200" d="M80 321V335H89"/>
+<path class="line branch" stroke-width="1.200" d="M80 335V359H89"/>
+<path class="line branch" stroke-width="1.200" d="M80 359V383H89"/>
+<path class="line branch" stroke-width="1.200" d="M80 383V407H89"/>
+<path class="line branch" stroke-width="1.200" d="M80 407V431H89"/>
+<path class="line branch" stroke-width="1.200" d="M80 431V455H89"/>
+<path class="line branch" stroke-width="1.200" d="M80 455V479H89"/>
+<path class="line branch" stroke-width="1.200" d="M80 479V503H89"/>
+<path class="line branch" stroke-width="1.200" d="M100 513V527H109"/>
+<path class="line branch" stroke-width="1.200" d="M100 527V551H109"/>
+<path class="line branch" stroke-width="1.200" d="M80 503V575H89"/>
+<path class="line branch" stroke-width="1.200" d="M100 585V599H109"/>
+<path class="line branch" stroke-width="1.200" d="M100 599V623H109"/>
+<path class="line branch" stroke-width="1.200" d="M80 575V647H89"/>
+<path class="line branch" stroke-width="1.200" d="M100 657V671H109"/>
+<path class="line branch" stroke-width="1.200" d="M80 647V695H89"/>
+<path class="line branch" stroke-width="1.200" d="M100 705V719H109"/>
+<path class="line branch" stroke-width="1.200" d="M100 719V743H109"/>
+<path class="line branch" stroke-width="1.200" d="M40 287V767H49"/>
+<path class="line branch" stroke-width="1.200" d="M60 777V791H69"/>
+<path class="line branch" stroke-width="1.200" d="M60 791V815H69"/>
+<g transform="translate(32 135.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="54" y="148" class="fill ink mono b" style="font-size:13.5px">my-agent/</text>
+<g transform="translate(52 159.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="74" y="172" class="fill ink mono" style="font-size:13.5px" data-path="README.md" data-kinds="simple approval">README.md</text>
+<g transform="translate(52 183.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="74" y="196" class="fill ink mono" style="font-size:13.5px" data-path="pyproject.toml" data-kinds="simple approval">pyproject.toml</text>
+<g transform="translate(52 207.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="74" y="220" class="fill ink mono" style="font-size:13.5px" data-path="langgraph.json" data-kinds="simple approval">langgraph.json</text>
+<g transform="translate(52 231.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="74" y="244" class="fill ink mono" style="font-size:13.5px" data-path=".env.example" data-kinds="simple approval">.env.example</text>
+<g transform="translate(52 255.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="74" y="268" class="fill ink mono" style="font-size:13.5px" data-path=".gitignore" data-kinds="simple approval">.gitignore</text>
+<g transform="translate(52 279.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="74" y="292" class="fill ink mono b" style="font-size:13.5px" data-path="src/">src/</text>
+<g transform="translate(72 303.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="94" y="316" class="fill ink mono b" style="font-size:13.5px" data-path="src/agent/">agent/</text>
+<g transform="translate(92 327.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="114" y="340" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/graph.py" data-kinds="simple approval">graph.py</text>
+<g transform="translate(92 351.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="114" y="364" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/configuration.py" data-kinds="simple approval">configuration.py</text>
+<g transform="translate(92 375.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="114" y="388" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/cli.py" data-kinds="simple approval">cli.py</text>
+<g transform="translate(92 399.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="114" y="412" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/fake.py" data-kinds="simple approval">fake.py</text>
+<g transform="translate(92 423.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="114" y="436" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/middleware.py" data-kinds="simple">middleware.py</text>
+<circle class="fill one" cx="232.055" cy="431.5" r="4"/>
+<g transform="translate(92 447.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="114" y="460" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/state.py" data-kinds="approval">state.py</text>
+<circle class="fill two" cx="190.88" cy="455.5" r="4"/>
+<g transform="translate(92 471.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="114" y="484" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/edges.py" data-kinds="approval">edges.py</text>
+<circle class="fill two" cx="190.88" cy="479.5" r="4"/>
+<g transform="translate(92 495.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="114" y="508" class="fill ink mono b" style="font-size:13.5px" data-path="src/agent/nodes/" data-kinds="approval">nodes/</text>
+<circle class="fill two" cx="174.41" cy="503.5" r="4"/>
+<g transform="translate(112 519.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="134" y="532" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/nodes/call_model.py" data-kinds="approval">call_model.py</text>
+<circle class="fill two" cx="252.055" cy="527.5" r="4"/>
+<g transform="translate(112 543.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="134" y="556" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/nodes/approve_and_save.py" data-kinds="approval">approve_and_save.py</text>
+<circle class="fill two" cx="301.46500000000003" cy="551.5" r="4"/>
+<g transform="translate(92 567.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="114" y="580" class="fill ink mono b" style="font-size:13.5px" data-path="src/agent/tools/">tools/</text>
+<g transform="translate(112 591.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="134" y="604" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/tools/basic.py" data-kinds="simple">basic.py</text>
+<circle class="fill one" cx="210.88" cy="599.5" r="4"/>
+<g transform="translate(112 615.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="134" y="628" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/tools/notes.py" data-kinds="approval">notes.py</text>
+<circle class="fill two" cx="210.88" cy="623.5" r="4"/>
+<g transform="translate(92 639.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="114" y="652" class="fill ink mono b" style="font-size:13.5px" data-path="src/agent/prompts/">prompts/</text>
+<g transform="translate(112 663.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="134" y="676" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/prompts/system.py" data-kinds="simple approval">system.py</text>
+<g transform="translate(92 687.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="114" y="700" class="fill ink mono b" style="font-size:13.5px" data-path="src/agent/memory/">memory/</text>
+<g transform="translate(112 711.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="134" y="724" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/memory/checkpointer.py" data-kinds="simple approval">checkpointer.py</text>
+<g transform="translate(112 735.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="134" y="748" class="fill ink mono" style="font-size:13.5px" data-path="src/agent/memory/store.py" data-kinds="approval">store.py</text>
+<circle class="fill two" cx="210.88" cy="743.5" r="4"/>
+<g transform="translate(52 759.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="74" y="772" class="fill ink mono b" style="font-size:13.5px" data-path="tests/">tests/</text>
+<g transform="translate(72 783.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="94" y="796" class="fill ink mono b" style="font-size:13.5px" data-path="tests/unit_tests/">unit_tests/</text>
+<g transform="translate(72 807.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="94" y="820" class="fill ink mono b" style="font-size:13.5px" data-path="tests/integration_tests/">integration_tests/</text>
+<circle class="fill one" cx="40" cy="847.5" r="4"/>
+<text x="52" y="852" class="fill soft" style="font-size:13px">only in the simple agent</text>
+<circle class="fill two" cx="40" cy="867.5" r="4"/>
+<text x="52" y="872" class="fill soft" style="font-size:13px">only in the agent that asks before it saves</text>
+<rect class="fill tag" x="360" y="136" width="116.39999999999999" height="22" rx="4"/>
+<text x="369" y="151.5" class="fill tagink mono b" style="font-size:13px">Project root</text>
+<path class="line edge" d="M486.4 147H848"/>
+<g transform="translate(362 172.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="388" y="185" class="fill ink mono b" style="font-size:13.5px">README.md</text>
+<text x="534" y="185" class="fill soft" style="font-size:14px">How to run and update the project.</text>
+<g transform="translate(362 208.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="388" y="221" class="fill ink mono b" style="font-size:13.5px">pyproject.toml</text>
+<text x="534" y="221" class="fill soft" style="font-size:14px">Dependencies, and the settings of the checks.</text>
+<g transform="translate(362 244.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="388" y="257" class="fill ink mono b" style="font-size:13.5px">langgraph.json</text>
+<text x="534" y="257" class="fill soft" style="font-size:14px">Tells the server where the graph is.</text>
+<g transform="translate(362 280.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="388" y="293" class="fill ink mono b" style="font-size:13.5px">.env.example</text>
+<text x="534" y="293" class="fill soft" style="font-size:14px">Copy it to .env and add your key.</text>
+<g transform="translate(362 316.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="388" y="329" class="fill ink mono b" style="font-size:13.5px">.gitignore</text>
+<text x="534" y="329" class="fill soft" style="font-size:14px">Keeps .env and the databases out of Git.</text>
+<rect class="fill tag" x="360" y="360" width="100.0" height="22" rx="4"/>
+<text x="369" y="375.5" class="fill tagink mono b" style="font-size:13px">src/agent/</text>
+<path class="line edge" d="M470.0 371H848"/>
+<g transform="translate(362 396.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="388" y="409" class="fill ink mono b" style="font-size:13.5px">graph.py</text>
+<text x="534" y="409" class="fill soft" style="font-size:14px">Puts the agent together.</text>
+<g transform="translate(362 432.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="388" y="445" class="fill ink mono b" style="font-size:13.5px">configuration.py</text>
+<text x="534" y="445" class="fill soft" style="font-size:14px">Which model answers, and the step limit.</text>
+<g transform="translate(362 468.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="388" y="481" class="fill ink mono b" style="font-size:13.5px">cli.py</text>
+<text x="534" y="481" class="fill soft" style="font-size:14px">Chat in the terminal.</text>
+<g transform="translate(362 504.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="388" y="517" class="fill ink mono b" style="font-size:13.5px">fake.py</text>
+<text x="534" y="517" class="fill soft" style="font-size:14px">A stand-in model that needs no key.</text>
+<g transform="translate(362 540.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="388" y="553" class="fill ink mono b" style="font-size:13.5px">middleware.py</text>
+<text x="534" y="553" class="fill soft" style="font-size:14px">Runs around each call of a model or tool.</text>
+<g transform="translate(362 576.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="388" y="589" class="fill ink mono b" style="font-size:13.5px">state.py</text>
+<text x="534" y="589" class="fill soft" style="font-size:14px">What the steps share: the messages.</text>
+<g transform="translate(362 612.0) scale(1.0)"><path class="fill sheet" d="M3 1h7l3.500 3.500v10.500h-10.500z"/><path class="line sheetline" stroke-width="1.300" stroke-linejoin="round" d="M3 1h7l3.500 3.500v10.500h-10.500zM10 1v3.500h3.500M5.500 8h5.500M5.500 11h5.500"/></g>
+<text x="388" y="625" class="fill ink mono b" style="font-size:13.5px">edges.py</text>
+<text x="534" y="625" class="fill soft" style="font-size:14px">After the model: ask you, or finish.</text>
+<g transform="translate(362 648.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="388" y="661" class="fill ink mono b" style="font-size:13.5px">nodes/</text>
+<text x="534" y="661" class="fill soft" style="font-size:14px">One function per step: ask the model, ask you.</text>
+<g transform="translate(362 684.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="388" y="697" class="fill ink mono b" style="font-size:13.5px">tools/</text>
+<text x="534" y="697" class="fill soft" style="font-size:14px">What the model can ask for. Add yours here.</text>
+<g transform="translate(362 720.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="388" y="733" class="fill ink mono b" style="font-size:13.5px">prompts/</text>
+<text x="534" y="733" class="fill soft" style="font-size:14px">Instructions for the model.</text>
+<g transform="translate(362 756.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="388" y="769" class="fill ink mono b" style="font-size:13.5px">memory/</text>
+<text x="534" y="769" class="fill soft" style="font-size:14px">Keeps the conversation and the saved notes.</text>
+<rect class="fill tag" x="360" y="800" width="67.19999999999999" height="22" rx="4"/>
+<text x="369" y="815.5" class="fill tagink mono b" style="font-size:13px">tests/</text>
+<path class="line edge" d="M437.2 811H848"/>
+<g transform="translate(362 836.0) scale(1.0)"><path class="fill folder" d="M1 3.5q0-1.5 1.5-1.5h3.6l1.7 2h5.7q1.5 0 1.5 1.5v7q0 1.5-1.5 1.5h-11q-1.500 0-1.500-1.500z"/></g>
+<text x="388" y="849" class="fill ink mono b" style="font-size:13.5px">tests/</text>
+<text x="534" y="849" class="fill soft" style="font-size:14px">Run without a key: parts, then whole chats.</text>
+<rect class="fill term" x="16" y="898" width="316" height="176" rx="8"/>
+<text x="34" y="925" class="fill termink b" style="font-size:15px">Run the simple agent</text>
+<text x="34" y="958" class="fill termink mono" style="font-size:13.5px">$ uv sync</text>
+<text x="34" y="983" class="fill termink mono" style="font-size:13.5px">$ uv run python -m agent.cli</text>
+<text x="34" y="1008" class="fill termkey mono" style="font-size:13.5px">&gt; divide 6 by 3</text>
+<text x="34" y="1033" class="fill termink mono" style="font-size:13.5px">Tool said: 2.0</text>
+<rect class="fill panel" x="344" y="898" width="520" height="176" rx="8"/><rect class="line edge" x="344" y="898" width="520" height="176" rx="8"/>
+<rect class="fill bar1" x="350" y="904" width="508" height="32" rx="5"/><text x="362" y="925" class="fill ink b" style="font-size:15px">What graph.py builds</text>
+<text x="360" y="964" class="fill soft" style="font-size:13px">Simple agent</text>
+<rect class="fill tag" x="360" y="976" width="46" height="24" rx="5"/><text x="383.0" y="992.5" class="fill tagink mono b" style="font-size:12px" text-anchor="middle">START</text>
+<rect class="fill bar1" x="420" y="976" width="112" height="24" rx="5"/><text x="476.0" y="992.5" class="fill ink mono b" style="font-size:12px" text-anchor="middle">model</text>
+<rect class="fill tag" x="548" y="976" width="34" height="24" rx="5"/><text x="565.0" y="992.5" class="fill tagink mono b" style="font-size:12px" text-anchor="middle">END</text>
+<rect class="fill bar2" x="414" y="1024" width="124" height="24" rx="5"/><text x="476.0" y="1040.5" class="fill ink mono b" style="font-size:12px" text-anchor="middle">tools</text>
+<path class="line ink" stroke-width="1.300" d="M406 988H414"/><path class="fill ink" d="M419 988l-7-4v8z"/>
+<path class="line ink" stroke-width="1.300" d="M532 988H542"/><path class="fill ink" d="M547 988l-7-4v8z"/>
+<path class="line ink" stroke-width="1.300" d="M464 1000V1018"/><path class="fill ink" d="M464 1023l-4-7h8z"/>
+<path class="line ink" stroke-width="1.300" d="M494 1024V1006"/><path class="fill ink" d="M494 1001l-4 7h8z"/>
+<text x="620" y="964" class="fill soft" style="font-size:13px">Agent that asks before it saves</text>
+<rect class="fill tag" x="620" y="976" width="46" height="24" rx="5"/><text x="643.0" y="992.5" class="fill tagink mono b" style="font-size:12px" text-anchor="middle">START</text>
+<rect class="fill bar1" x="680" y="976" width="112" height="24" rx="5"/><text x="736.0" y="992.5" class="fill ink mono b" style="font-size:12px" text-anchor="middle">call_model</text>
+<rect class="fill tag" x="808" y="976" width="34" height="24" rx="5"/><text x="825.0" y="992.5" class="fill tagink mono b" style="font-size:12px" text-anchor="middle">END</text>
+<rect class="fill bar2" x="674" y="1024" width="124" height="24" rx="5"/><text x="736.0" y="1040.5" class="fill ink mono b" style="font-size:12px" text-anchor="middle">approve_and_save</text>
+<path class="line ink" stroke-width="1.300" d="M666 988H674"/><path class="fill ink" d="M679 988l-7-4v8z"/>
+<path class="line ink" stroke-width="1.300" d="M792 988H802"/><path class="fill ink" d="M807 988l-7-4v8z"/>
+<path class="line ink" stroke-width="1.300" d="M724 1000V1018"/><path class="fill ink" d="M724 1023l-4-7h8z"/>
+<path class="line ink" stroke-width="1.300" d="M754 1024V1006"/><path class="fill ink" d="M754 1001l-4 7h8z"/>
+</svg>

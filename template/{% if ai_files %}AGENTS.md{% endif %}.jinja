@@ -4,12 +4,12 @@ Check everything, no key needed:
 
     uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
 
-Try it, no key needed:
+Try it, no key needed. Without a `.env` the fake model answers:
 
-    MODEL=fake uv run python -m agent.cli
-    MODEL=fake uv run langgraph dev --no-browser
+    uv run python -m agent.cli
+    uv run langgraph dev --no-browser
 
-The server takes `MODEL` from `.env` first. If there is a `.env`, set `MODEL=fake` in the file.
+If there is a `.env`, set `MODEL=fake` in it.
 
 With a real model, copy `.env.example` to `.env`, fill in the key, then:
 
@@ -28,6 +28,7 @@ Rules:
 - Every answer, yes or no, repeats the question's `id`. A yes also repeats its `args`, as `approve`.
 - The `id` is ours (conversation, message, position, text). Never use the model's tool-call id for it.
 - Never put `except Exception` around `interrupt()`; it swallows the question.
+- For another action than notes, follow "Approve something else" in README.md: catch its errors, make a repeat harmless.
 {% endif -%}
 - Keep the `__init__.py` files empty.
 

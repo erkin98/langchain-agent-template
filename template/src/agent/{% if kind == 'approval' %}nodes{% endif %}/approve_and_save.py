@@ -45,6 +45,8 @@ def approve_and_save(state: State, config: RunnableConfig) -> dict[str, Any]:
                 text = failed[n]
             elif call["name"] == "list_notes":
                 text = str(store.all_notes(notes_db()))
+            elif call["name"] != "save_note":
+                text = f"nothing done: approve_and_save.py does not know {call['name']}"
             # In keys but not in answers: it was saved before, so we did not ask.
             elif n in keys and (n not in answers or answers[n].get("approve") == call["args"]):
                 store.save(notes_db(), keys[n], call["args"]["text"])

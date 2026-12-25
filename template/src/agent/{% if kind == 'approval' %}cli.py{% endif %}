@@ -29,7 +29,9 @@ def drop_typed_ahead() -> None:
 
 def ask(question: dict[str, Any]) -> Command[Any]:
     while True:
-        print(f"Save {question['args']['text']!r}?")  # not in input(): a long prompt can crash it
+        # every detail, because a yes approves all of them; not in input(): a long prompt can crash it
+        details = ", ".join(f"{name}={value!r}" for name, value in question["args"].items())
+        print(f"Allow {question['tool']}({details})?")
         drop_typed_ahead()
         answer = input("[yes/no] ").strip().lower()
         if answer == "yes":

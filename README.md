@@ -30,6 +30,8 @@ It asks a few questions and creates the project. The project's own README says h
 - A terminal chat and a server (`langgraph dev`)
 - Tests, type checks and a GitHub workflow
 
+![The files of a new project as a tree, what each file does, how to run it, and the graph of both kinds of agent.](docs/structure.svg)
+
 ## Update a project
 
 Commit your work first, then:
@@ -38,7 +40,8 @@ Commit your work first, then:
 uvx copier update
 ```
 
-Your changes are kept. Look at `git status` afterwards for conflicts and deleted files.
+Your changes are merged with the new version. A file that the new version or a new answer no longer has is deleted,
+also when you changed it. So look at `git status` afterwards for conflicts and deleted files.
 
 ## Licence
 

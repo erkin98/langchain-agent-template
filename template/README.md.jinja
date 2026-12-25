@@ -13,12 +13,29 @@ Repository: <{{ repository }}>
 You need [uv](https://docs.astral.sh/uv/).
 
     uv sync
-    MODEL=fake uv run python -m agent.cli
+    uv run python -m agent.cli
 
 {% if kind == 'approval' -%}
-`MODEL=fake` needs no key. Type `save buy milk`, answer `yes`, then type `list`. Press Ctrl-D to leave.
+Without a key a small fake model answers. Type `save buy milk`, answer `yes`, then type `list`. Press Ctrl-D to leave.
+
+## Approve something else
+
+The example saves notes. For another action, such as sending an email:
+
+1. `src/agent/tools/notes.py`: describe your tool and its fields for the model, and add it to `TOOLS`.
+2. `src/agent/nodes/approve_and_save.py`: look for `save_note` and `store.save`. Ask about your tool in the first loop
+   and do the action in the second. A tool that is not named there does nothing.
+3. `src/agent/prompts/system.py` tells the model when to use it. The fake model in `src/agent/fake.py` knows only notes.
+4. The tests are written for notes, so change them too.
+
+Two rules keep a yes safe:
+
+- Your action must catch its own errors and return a text. If it raises one, LangGraph keeps the yes, and the action
+  can still happen after a later no.
+- It can run twice when the program stops in between. Give the other service the question's `id`, so that it can
+  refuse the second time. `store.save` does this for notes.
 {% else -%}
-`MODEL=fake` needs no key. Type `divide 6 by 3` or `time`: each one calls a tool. Press Ctrl-D to leave.
+Without a key a small fake model answers. Type `divide 6 by 3` or `time`: each one calls a tool. Press Ctrl-D to leave.
 
 ## Add a tool
 

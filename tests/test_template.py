@@ -80,6 +80,17 @@ def test_copy(tmp_path, kind):
 
 
 @pytest.mark.parametrize("kind", KINDS)
+def test_the_picture_in_the_readme_shows_the_real_files(tmp_path, kind):
+    copy(tmp_path, {"kind": kind}, "HEAD")
+    picture = (Path(TEMPLATE) / "docs/structure.svg").read_text()
+    shown = re.findall(r'data-path="([^"]+)" data-kinds="([^"]+)"', picture)
+    for path, kinds in shown:
+        assert (tmp_path / path).exists() == (kind in kinds.split()), path
+    code = {str(p.relative_to(tmp_path)) for p in (tmp_path / "src").rglob("*.py") if p.name != "__init__.py"}
+    assert code <= {path for path, _ in shown}
+
+
+@pytest.mark.parametrize("kind", KINDS)
 def test_every_answer_filled_in(tmp_path, kind):
     copy(tmp_path, {"kind": kind, **FILLED}, "HEAD")
     project = pyproject(tmp_path)
